@@ -1,0 +1,10 @@
+export type Product = { id:string; name:string; slug:string; description:string; category:string; category_slug:string; price:number; stock:number; image:string; featured:number };
+export type Variant = { id:string; sku:string; price:number; stock:number; attributes:{name:string} };
+export type Detail = Product & { specifications:string[]; variants:Variant[]; images:{url:string;alt:string}[] };
+export type CartItem = { variant_id:string; sku:string; price:number; stock:number; quantity:number; name:string; slug:string; image:string; attributes:string };
+export type Profile = { display_name:string; email:string|null; preferences:{unit:'kg'|'lb';diet:string} };
+export type Order = { id:string; status:string; total:number; subtotal:number; shipping:number; currency:string; created_at:string; payment_status?:string; provider?:string; items?:{name:string;sku:string;unit_price:number;quantity:number}[] };
+export type Goal = 'bulk'|'shred'|'build';
+export type Meal = { label:string; idea:string; serving:string };
+export type Plan = { id:string; goal:Goal; unit:'kg'|'lb'; inputs:Record<string,unknown>; content:{meals:Meal[]}; created_at:string };
+export type Config = { paymentMode:'demo'|'stripe'; paymentEnvironment:'demo'|'test'|'live'; demoStaff:boolean; currency:string };

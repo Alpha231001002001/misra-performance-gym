@@ -1,0 +1,38 @@
+{
+  "name": "misra-performance-gym",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev.js",
+    "api": "node --env-file-if-exists=.env api/server.js",
+    "start": "node --env-file-if-exists=.env api/server.js",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "node scripts/verify-ui.mjs",
+    "test:built": "npm run build && node scripts/verify-built.mjs",
+    "db:migrate": "node --env-file-if-exists=.env api/migrate.js",
+    "db:seed": "node --env-file-if-exists=.env api/seed.js"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "express": "^4.21.2",
+    "lucide-react": "^0.468.0",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "stripe": "^23.4.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0"
+  }
+}

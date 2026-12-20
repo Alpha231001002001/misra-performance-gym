@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+data/
+*.sqlite*
+test-results/
+resume_build.py
+resume-preview-*.png
+Dipanko_Misra_Resume_Ecommerce.pdf

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: misra-performance-gym
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: misra-performance-gym-db
+          property: connectionString
+      - key: ALLOW_LIVE_PAYMENTS
+        value: "false"
+databases:
+  - name: misra-performance-gym-db
+    plan: free
+    databaseName: misra_performance_gym
+    user: misra_performance_gym
