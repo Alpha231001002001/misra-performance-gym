@@ -69,7 +69,7 @@ The deployment is not yet a complete live retail operation:
 
 - Customer profiles are browser-local and do not support cross-device sign-in or account recovery.
 - The staff workspace is enabled only by the local development launcher and is disabled on the hosted standalone server.
-- The sample USD prices and shipping rules are not verified business settings.
+- The sample INR prices and shipping rules are illustrative and are not verified business settings.
 - Add production identity and staff access controls, configure and verify live payments, and establish fulfillment, privacy, retention and support procedures before accepting real customer data or orders.
 
 ## Project structure

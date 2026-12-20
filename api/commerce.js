@@ -37,7 +37,7 @@ export async function setCartItem(db, user, variant, quantity) {
   });
   return getCart(db,user);
 }
-export const shippingFor = subtotal => subtotal >= 100000 ? 0 : 4900;
+export const shippingFor = subtotal => subtotal >= 500000 ? 0 : 19900;
 export async function reserveOrder(db, user, key, delivery, provider) {
   requireText(key,'checkout reference',100);
   const address = { name:requireText(delivery?.name,'name',100), email:email(delivery?.email), address:requireText(delivery?.address,'street address',200), city:requireText(delivery?.city,'city',100), postal:requireText(delivery?.postal,'postal code',30), country:requireText(delivery?.country,'country',80) };
@@ -54,10 +54,10 @@ export async function reserveOrder(db, user, key, delivery, provider) {
       subtotal += row.price*row.quantity;
     }
     const order = id(), t=now(), shipping=shippingFor(subtotal), total=subtotal+shipping;
-    await tx.query('INSERT INTO orders(id,user_id,request_key,status,currency,subtotal,shipping,total,delivery,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', [order,user,key,'pending','USD',subtotal,shipping,total,JSON.stringify(address),t]);
+    await tx.query('INSERT INTO orders(id,user_id,request_key,status,currency,subtotal,shipping,total,delivery,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', [order,user,key,'pending','INR',subtotal,shipping,total,JSON.stringify(address),t]);
     for (const r of rows) await tx.query('INSERT INTO order_items(id,order_id,variant_id,name,sku,unit_price,quantity) VALUES($1,$2,$3,$4,$5,$6,$7)', [id(),order,r.variant_id,r.name,r.sku,r.price,r.quantity]);
-    await tx.query('INSERT INTO payments(id,order_id,provider,amount,currency,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)', [id(),order,provider,total,'USD','pending',t]);
-    return { id:order, user_id:user, subtotal, shipping, total, currency:'USD', status:'pending' };
+    await tx.query('INSERT INTO payments(id,order_id,provider,amount,currency,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)', [id(),order,provider,total,'INR','pending',t]);
+    return { id:order, user_id:user, subtotal, shipping, total, currency:'INR', status:'pending' };
   });
 }
 export async function finishOrder(db, orderId, success) {

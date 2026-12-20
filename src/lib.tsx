@@ -8,7 +8,7 @@ export async function api<T>(path:string, options:RequestInit = {}):Promise<T> {
   const body=await res.json(); if (!res.ok) throw new Error(body.error||'Something went wrong.'); return body as T;
 }
 export const send = <T,>(path:string, method:string, body:unknown) => api<T>(path,{method,body:JSON.stringify(body)});
-export const money = (cents:number) => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits: cents%100 ? 2 : 0}).format(cents/100);
+export const money = (paise:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits: paise%100 ? 2 : 0}).format(paise/100);
 export const date = (s:string) => new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date(s));
 export function navigate(to:string, replace=false) {
   if (replace) history.replaceState(null,'',to); else history.pushState(null,'',to);

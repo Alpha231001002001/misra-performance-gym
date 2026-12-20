@@ -16,7 +16,7 @@ export async function createApp(db, config = {}) {
   const appUrl=(config.appUrl ?? process.env.APP_URL ?? 'http://localhost:5173').replace(/\/$/,'');
   const demoStaff=config.demoStaff ?? false;
   app.get('/api/health', wrap(async (_,res) => { await db.query('SELECT 1'); res.json({ status:'ok' }); }));
-  app.get('/api/config', (_,res) => res.json({ paymentMode:stripe?'stripe':'demo', paymentEnvironment:stripeKey?.startsWith('sk_live_')?'live':stripe?'test':'demo', demoStaff, currency:'USD' }));
+  app.get('/api/config', (_,res) => res.json({ paymentMode:stripe?'stripe':'demo', paymentEnvironment:stripeKey?.startsWith('sk_live_')?'live':stripe?'test':'demo', demoStaff, currency:'INR' }));
   app.get('/api/categories', wrap(async (_,res) => res.json(await db.query('SELECT * FROM categories ORDER BY name'))));
   app.get('/api/products', wrap(async (req,res) => {
     const q=String(req.query.q||'').toLowerCase(), category=String(req.query.category||''), sort=String(req.query.sort||'featured');
@@ -66,8 +66,8 @@ export async function createApp(db, config = {}) {
     if (!stripe) { await finishOrder(db,order.id,req.body.demoResult!=='failure'); return res.json({orderId:order.id,status:req.body.demoResult==='failure'?'failed':'confirmed',mode:'demo'}); }
     try {
       const full=await getOrder(db,req.profile,order.id);
-      const line_items=full.items.map(i=>({quantity:i.quantity,price_data:{currency:'usd',unit_amount:i.unit_price,product_data:{name:i.name}}}));
-      if (order.shipping) line_items.push({quantity:1,price_data:{currency:'usd',unit_amount:order.shipping,product_data:{name:'Delivery'}}});
+      const line_items=full.items.map(i=>({quantity:i.quantity,price_data:{currency:order.currency.toLowerCase(),unit_amount:i.unit_price,product_data:{name:i.name}}}));
+      if (order.shipping) line_items.push({quantity:1,price_data:{currency:order.currency.toLowerCase(),unit_amount:order.shipping,product_data:{name:'Delivery'}}});
       const session=await stripe.checkout.sessions.create({mode:'payment',payment_method_types:['card'],line_items,success_url:`${appUrl}/checkout?order=${order.id}`,cancel_url:`${appUrl}/checkout?cancel=${order.id}`,client_reference_id:order.id,metadata:{orderId:order.id}},{idempotencyKey:order.id});
       await db.query('UPDATE payments SET provider_reference=$1 WHERE order_id=$2',[session.id,order.id]);
       res.json({orderId:order.id,url:session.url,status:'pending'});
@@ -117,7 +117,7 @@ export async function createApp(db, config = {}) {
     const productId=`${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'product'}-${id().slice(0,8)}`;
     await db.transaction(async tx=>{
       await tx.query('INSERT INTO products(id,category_id,name,slug,description,status,specifications,featured) VALUES($1,$2,$3,$1,$4,$5,$6,0)',[productId,category,name,description,'active',JSON.stringify(['See product description'])]);
-      await tx.query('INSERT INTO product_variants(id,product_id,sku,attributes,price,currency,stock) VALUES($1,$2,$3,$4,$5,$6,$7)',[id(),productId,sku,JSON.stringify({name:'Standard'}),price,'USD',stock]);
+      await tx.query('INSERT INTO product_variants(id,product_id,sku,attributes,price,currency,stock) VALUES($1,$2,$3,$4,$5,$6,$7)',[id(),productId,sku,JSON.stringify({name:'Standard'}),price,'INR',stock]);
       await tx.query('INSERT INTO product_images(id,product_id,url,alt,position) VALUES($1,$2,$3,$4,0)',[id(),productId,'/assets/products/power-rack.webp',`Illustrative placeholder for ${name}`]);
     }); res.status(201).json({id:productId});
   }));
@@ -129,7 +129,7 @@ export async function createApp(db, config = {}) {
   }));
   app.put('/api/staff/variants/:id',wrap(async (req,res)=>{
     const {stock,price}=req.body; if (!Number.isInteger(stock)||stock<0||!Number.isInteger(price)||price<0) throw new AppError('Enter a valid price and stock count.');
-    await db.query('UPDATE product_variants SET stock=$1,price=$2 WHERE id=$3',[stock,price,req.params.id]); res.json({ok:true});
+    await db.query("UPDATE product_variants SET stock=$1,price=$2,currency='INR' WHERE id=$3",[stock,price,req.params.id]); res.json({ok:true});
   }));
   app.put('/api/staff/inquiries/:type/:id',wrap(async (req,res)=>{
     const table=req.params.type==='membership'?'membership_inquiries':req.params.type==='contact'?'contact_inquiries':null;
@@ -152,7 +152,7 @@ export async function createApp(db, config = {}) {
 }
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const db=createDatabase(); await migrate(db);
-  if (db.kind==='sqlite' || process.env.SEED_SAMPLE_CATALOG==='true') await seed(db);
+  await seed(db);
   const {app,reconcilePending}=await createApp(db);
   const server=app.listen(Number(process.env.PORT||3001),()=>console.log(`Misra API listening on ${process.env.PORT||3001} (${db.kind})`));
   const timer=setInterval(()=>reconcilePending().catch(console.error),60000); timer.unref();
